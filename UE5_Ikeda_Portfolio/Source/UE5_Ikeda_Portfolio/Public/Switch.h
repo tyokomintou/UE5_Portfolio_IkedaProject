@@ -10,6 +10,7 @@
 #include "Switch.generated.h"
 
 class ASwitch;
+class ATriggerActor;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSwitchStateChanged, ASwitch*, SwitchActor, bool, bNewState);
 
@@ -34,6 +35,9 @@ protected:
 	UPROPERTY( EditAnywhere, BlueprintReadWrite, Category = "Switch" )
 	bool bIsOn = false;
 
+	UPROPERTY(EditAnywhere, Category = "Switch")
+	ATriggerActor* PhysicsOnTriggerBox;
+
 	UPROPERTY( EditAnywhere, Category = "Switch|Color")
 	FLinearColor OffColor = FLinearColor::Red;
 
@@ -51,4 +55,8 @@ private:
 	UMaterialInstanceDynamic* DynamicMaterial;
 
 	void UpdateSwitchColor();
+
+private:
+	UFUNCTION()
+	void HandleTriggerStateChanged(bool bNewState);
 };

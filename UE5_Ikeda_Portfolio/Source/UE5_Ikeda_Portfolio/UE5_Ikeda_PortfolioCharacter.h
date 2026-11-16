@@ -54,7 +54,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	class UInputAction* InteractAction;
 
-	UPROPERTY(EditAynwhere, Category = "PortableActor")
+	UPROPERTY(EditAnywhere, Category = "PortableActor")
 	UPhysicsHandleComponent* PhysicsHandle;
 public:
 	AUE5_Ikeda_PortfolioCharacter();
@@ -87,7 +87,7 @@ protected:
 
 	void Interact( );
 
-	void Tick( );
+	virtual void Tick(float DeltaTime ) override;
 
 
 protected:

@@ -164,8 +164,16 @@ void AUE5_Ikeda_PortfolioCharacter::Interact( ) {
 	}
 }
 
-void AUE5_Ikeda_PortfolioCharacter::Tick( ) {
+void AUE5_Ikeda_PortfolioCharacter::Tick(float DeltaTime ) {
 	if ( PhysicsHandle && PhysicsHandle->GetGrabbedComponent( ) ) {
+
+		UPrimitiveComponent* GrabbedComp = PhysicsHandle->GetGrabbedComponent();
+		if (GrabbedComp->GetComponentLocation().Z < GetActorLocation().Z - GrabbedComp->GetComponentLocation().Z)
+		{
+			PhysicsHandle->ReleaseComponent();
+			return;
+		}
+
 		FVector TargetLocation = FirstPersonCameraComponent->GetComponentLocation( ) + ( FirstPersonCameraComponent->GetForwardVector( ) * 200.0f );
 		FRotator TargetRotation = FirstPersonCameraComponent->GetComponentRotation( );
 

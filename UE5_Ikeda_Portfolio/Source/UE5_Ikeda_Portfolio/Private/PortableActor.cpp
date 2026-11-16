@@ -1,13 +1,13 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-#include "PhysicsEngine/PhysicsHandleComponent.h"
 #include "PortableActor.h"
+#include "PhysicsEngine/PhysicsHandleComponent.h"
 
 // Sets default values
 APortableActor::APortableActor()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 
 	ObjectMesh = CreateDefaultSubobject<UStaticMeshComponent>( TEXT("ObjectMesh" ));
 	RootComponent = ObjectMesh;
@@ -46,5 +46,17 @@ void APortableActor::Interact_Implementation( AActor* Interactor ) {
 	} else {
 		PhysicsHandle->ReleaseComponent( );
 		bIsOn = false;
+	}
+}
+
+void APortableActor::OnConstruction(const FTransform& Transform) {
+	Super::OnConstruction(Transform);
+	if (ObjectMesh) {
+		if (CustomMesh) {
+			ObjectMesh->SetStaticMesh(CustomMesh);
+		}
+		if (CustomMaterial) {
+			ObjectMesh->SetMaterial(0, CustomMaterial);
+		}
 	}
 }
