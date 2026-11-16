@@ -10,6 +10,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "InteractableInterface.h"
 #include "DrawDebugHelpers.h"
+#include "PhysicsEngine/PhysicsHandleComponent.h"
 #include "UE5_Ikeda_Portfolio.h"
 
 AUE5_Ikeda_PortfolioCharacter::AUE5_Ikeda_PortfolioCharacter()
@@ -44,6 +45,8 @@ AUE5_Ikeda_PortfolioCharacter::AUE5_Ikeda_PortfolioCharacter()
 	// Configure character movement
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
+
+	PhysicsHandle = CreateDefaultSubobject<UPhysicsHandleComponent>( TEXT( "PhysicsHandle" ) );
 }
 
 void AUE5_Ikeda_PortfolioCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -159,4 +162,14 @@ void AUE5_Ikeda_PortfolioCharacter::Interact( ) {
 			IInteractableInterface::Execute_Interact( HitActor, this );
 		}
 	}
+}
+
+void AUE5_Ikeda_PortfolioCharacter::Tick( ) {
+	if ( PhysicsHandle && PhysicsHandle->GetGrabbedComponent( ) ) {
+		FVector TargetLocation = FirstPersonCameraComponent->GetComponentLocation( ) + ( FirstPersonCameraComponent->GetForwardVector( ) * 200.0f );
+		FRotator TargetRotation = FirstPersonCameraComponent->GetComponentRotation( );
+
+		PhysicsHandle->SetTargetLocationAndRotation( TargetLocation, TargetRotation );
+	}
+
 }

@@ -11,6 +11,8 @@ class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
 class UInputAction;
+class UPhysicsHandleComponent;
+
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
@@ -51,6 +53,9 @@ protected:
 	
 	UPROPERTY(EditAnywhere, Category = "Input")
 	class UInputAction* InteractAction;
+
+	UPROPERTY(EditAynwhere, Category = "PortableActor")
+	UPhysicsHandleComponent* PhysicsHandle;
 public:
 	AUE5_Ikeda_PortfolioCharacter();
 
@@ -81,6 +86,8 @@ protected:
 	virtual void InteractInput(const FInputActionValue& Value);
 
 	void Interact( );
+
+	void Tick( );
 
 
 protected:
