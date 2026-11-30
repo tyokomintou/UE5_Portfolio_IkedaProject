@@ -13,6 +13,19 @@ class UE5_IKEDA_PORTFOLIO_API IInteractableInterface {
 	GENERATED_BODY( )
 
 public:
+	//右クリック用
 	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interaction" )
 	void Interact( AActor* Interactor );
+
+	//Eキーでのインタラクト用
+	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interact" )
+	void InteractEKey( AActor* Interactor );
+
+	//フォーカスが合った瞬間に呼ばれる
+	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interact" )
+	void BeginFocus( );
+
+	//フォーカスが外れた瞬間に呼ばれる
+	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interact" )
+	void EndFocus( );
 };

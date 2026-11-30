@@ -54,6 +54,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	class UInputAction* InteractAction;
 
+	UPROPERTY( EditAnywhere, Category = "Input" )
+	class UInputAction* InteractEKeyAction;
+
 	UPROPERTY(EditAnywhere, Category = "PortableActor")
 	UPhysicsHandleComponent* PhysicsHandle;
 public:
@@ -85,7 +88,11 @@ protected:
 
 	virtual void InteractInput(const FInputActionValue& Value);
 
+	virtual void InteractEKeyInput(const FInputActionValue& Value);
+
 	void Interact( );
+
+	void InteractEKey( );
 
 	virtual void Tick(float DeltaTime ) override;
 
@@ -104,5 +111,10 @@ public:
 	/** Returns first person camera component **/
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
 
+private:
+	UPROPERTY()
+	AActor* CurrentFocusedActor = nullptr;
+
+	void UpdateFocusActor( );
 };
 

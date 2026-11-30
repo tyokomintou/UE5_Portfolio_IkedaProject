@@ -67,6 +67,9 @@ void AUE5_Ikeda_PortfolioCharacter::SetupPlayerInputComponent(UInputComponent* P
 	
 		// Interact
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AUE5_Ikeda_PortfolioCharacter::InteractInput);
+
+		// InteractEKey
+		EnhancedInputComponent->BindAction(InteractEKeyAction, ETriggerEvent::Started, this, &AUE5_Ikeda_PortfolioCharacter::InteractEKeyInput);
 	}
 	else
 	{
@@ -131,6 +134,10 @@ void AUE5_Ikeda_PortfolioCharacter::InteractInput(const FInputActionValue& Value
 	Interact();
 }
 
+void AUE5_Ikeda_PortfolioCharacter::InteractEKeyInput( const FInputActionValue& Value ) {
+	InteractEKey( );
+}
+
 //インタラクト
 void AUE5_Ikeda_PortfolioCharacter::Interact( ) {
 	FVector CameraLocation;
@@ -164,7 +171,15 @@ void AUE5_Ikeda_PortfolioCharacter::Interact( ) {
 	}
 }
 
+void AUE5_Ikeda_PortfolioCharacter::InteractEKey( ) {
+	// すでに視線が合っている対象があれば、それに対して Eキー用インタラクトを実行
+	if ( CurrentFocusedActor && CurrentFocusedActor->Implements<UInteractableInterface>( ) ) {
+		IInteractableInterface::Execute_InteractEKey( CurrentFocusedActor, this );
+	}
+}
+
 void AUE5_Ikeda_PortfolioCharacter::Tick(float DeltaTime ) {
+	Super::Tick( DeltaTime );
 	if ( PhysicsHandle && PhysicsHandle->GetGrabbedComponent( ) ) {
 
 		UPrimitiveComponent* GrabbedComp = PhysicsHandle->GetGrabbedComponent();
@@ -179,5 +194,42 @@ void AUE5_Ikeda_PortfolioCharacter::Tick(float DeltaTime ) {
 
 		PhysicsHandle->SetTargetLocationAndRotation( TargetLocation, TargetRotation );
 	}
+	UpdateFocusActor( );
+}
 
+void AUE5_Ikeda_PortfolioCharacter::UpdateFocusActor( ) {
+	FVector CameraLocation;
+	FRotator CameraRotation;
+	GetActorEyesViewPoint( CameraLocation, CameraRotation );
+
+	FVector TraceEnd = CameraLocation + ( CameraRotation.Vector( ) * 500.0f );
+
+	FHitResult HitResult;
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor( this );
+
+	bool bHit = GetWorld( )->LineTraceSingleByChannel(
+		HitResult,
+		CameraLocation,
+		TraceEnd,
+		ECC_Visibility,
+		QueryParams
+	);
+
+	AActor* HitActor = ( bHit && HitResult.GetActor( ) && HitResult.GetActor( )->Implements<UInteractableInterface>( ) )
+		? HitResult.GetActor( )
+		: nullptr;
+
+	// 視線の先が別のアクターに変わった時だけ通知を送る
+	if ( CurrentFocusedActor != HitActor ) {
+		if ( CurrentFocusedActor ) {
+			IInteractableInterface::Execute_EndFocus( CurrentFocusedActor );
+		}
+
+		CurrentFocusedActor = HitActor;
+
+		if ( CurrentFocusedActor ) {
+			IInteractableInterface::Execute_BeginFocus( CurrentFocusedActor );
+		}
+	}
 }
