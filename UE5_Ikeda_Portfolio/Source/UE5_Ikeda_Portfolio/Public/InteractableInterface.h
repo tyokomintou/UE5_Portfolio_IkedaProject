@@ -18,14 +18,14 @@ public:
 	void Interact( AActor* Interactor );
 
 	//Eキーでのインタラクト用
-	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interact" )
+	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interaction" )
 	void InteractEKey( AActor* Interactor );
 
 	//フォーカスが合った瞬間に呼ばれる
-	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interact" )
+	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interaction" )
 	void BeginFocus( );
 
 	//フォーカスが外れた瞬間に呼ばれる
-	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interact" )
+	UFUNCTION( BlueprintNativeEvent, BlueprintCallable, Category = "Interaction" )
 	void EndFocus( );
 };
