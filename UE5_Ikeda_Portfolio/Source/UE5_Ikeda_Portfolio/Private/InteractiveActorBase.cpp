@@ -135,8 +135,12 @@ void AInteractiveActorBase::OnTriggerFail() {
 
 //イベント発動時にフェードアウトし、登録したカメラアクターに視点を切り替える
 void AInteractiveActorBase::StartCameraEvent() {
+	if (bPlayOneTimeCameraEvent && bHasPlayOneTimeCameraEvent) return;
+
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!PC || !TargetCameraActor) return;
+
+	bHasPlayOneTimeCameraEvent = true;
 
 	if (bDisableInputDuring && PC->GetPawn())
 	{
@@ -220,6 +224,5 @@ void AInteractiveActorBase::SwitchToPlayerCamera() {
 	{
 		PC->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, CameraFadeInTime, FLinearColor::Black, false, true);
 	}
-
 
 }

@@ -68,6 +68,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "CameraEvent")
 	bool bDisableInputDuring = true;
 
+	UPROPERTY(EditAnywhere, Category = "CameraEvent")
+	bool bPlayOneTimeCameraEvent = true;
+
 	void StartCameraEvent();
 	void SwitchToTargetCamera();
 	void EndCameraEvent();
@@ -81,6 +84,8 @@ private:
 
 	UPROPERTY()
 	TArray<AInteractiveObject*> CurrentActivatedOrderObject;
+
+	bool bHasPlayOneTimeCameraEvent = false;
 
 public:
 	// Called every frame
