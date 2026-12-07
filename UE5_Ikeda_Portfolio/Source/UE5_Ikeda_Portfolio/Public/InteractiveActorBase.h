@@ -5,15 +5,17 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Switch.h"
+#include "InteractiveObject.h"
 #include "Camera/CameraActor.h"
+#include "TriggerActor.h"
 #include "InteractiveActorBase.generated.h"
 
 UCLASS()
 class UE5_IKEDA_PORTFOLIO_API AInteractiveActorBase : public AActor
 {
 	GENERATED_BODY()
-	
-public:	
+
+public:
 	// Sets default values for this actor's properties
 	AInteractiveActorBase();
 
@@ -22,24 +24,33 @@ protected:
 	virtual void BeginPlay() override;
 
 	//このアクターがレベル上のどのSwitchで起動するかの配列
-	UPROPERTY( EditInstanceOnly, Category = "Puzzle" )
-	TArray<ASwitch*> RequiredSwitches; 
+	UPROPERTY(EditInstanceOnly, Category = "Puzzle")
+	TArray<ASwitch*> RequiredSwitches;
+
+	UPROPERTY(EditInstanceOnly, Category = "Puzzle")
+	TArray<AInteractiveObject*> RequiredInteractiveObjects;
 
 	UPROPERTY(EditInstanceOnly, Category = "Puzzle")
 	bool checkConditions;
 
-	UFUNCTION( )
-	void HandleSwitchStateChanged( ASwitch* ChangedSwitch, bool bNewState );
+	UPROPERTY(EditInstanceOnly, Category = "Puzzle")
+	TArray<ATriggerActor*> TargetTriggers;
+
+	UFUNCTION()
+	void HandleSwitchStateChanged(ASwitch* ChangedSwitch, bool bNewState);
+
+	UFUNCTION()
+	void HandleInteractiveObjectChanged(AInteractiveObject* ChangedInteractiveObject, bool bNewState);
 
 	//起動するSwitchと起動する順番をチェックする
-	virtual bool CheckConditions( );
+	virtual bool CheckConditions();
 
-	virtual void OnTriggerSuccess( );
+	virtual void OnTriggerSuccess();
 	virtual void OnTriggerFail();
 
 	//インタラクト後のカメライベント
 
-	UPROPERTY(EditInstanceOnly,  Category = "CameraEvent")
+	UPROPERTY(EditInstanceOnly, Category = "CameraEvent")
 	ACameraActor* TargetCameraActor;
 
 	UPROPERTY(EditAnywhere, Category = "CameraEvent")
@@ -68,7 +79,10 @@ private:
 	UPROPERTY()
 	TArray<ASwitch*> CurrentActivatedOrder;
 
-public:	
+	UPROPERTY()
+	TArray<AInteractiveObject*> CurrentActivatedOrderObject;
+
+public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 

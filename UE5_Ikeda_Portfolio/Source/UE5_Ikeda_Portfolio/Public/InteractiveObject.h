@@ -27,6 +27,8 @@ public:
 	virtual void BeginFocus_Implementation( ) override;
 	virtual void EndFocus_Implementation( ) override;
 
+	bool IsActivated() const { return bIsActivated; }
+
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FOnInteractiveObjectStateChanged OnInteractiveObjectStateChanged;
 
@@ -45,6 +47,7 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Interact")
 	bool bIsActivated = false;
+
 
 private:
 	bool bIsOverlapTrigger = false;

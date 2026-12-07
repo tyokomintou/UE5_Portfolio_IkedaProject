@@ -22,12 +22,19 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FOnTriggerStateChanged OnTriggerStateChanged;
 
+	void SetTriggerEnabled(bool bEnable);
+
+	bool GetTriggerEnabled() const { return bIsEnabled; }
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	UBoxComponent* TriggerBox;
+
+	UPROPERTY(EditAnywhere, Category = "Events")
+	bool bIsEnabled = true;
 
 public:	
 	// Called every frame

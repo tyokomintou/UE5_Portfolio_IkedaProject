@@ -33,10 +33,31 @@ void ATriggerActor::Tick(float DeltaTime)
 
 }
 
+void ATriggerActor::SetTriggerEnabled(bool bEnable)
+{
+	if (bIsEnabled == bEnable) return;
+
+	bIsEnabled = bEnable;
+
+	if (TriggerBox)
+	{
+		if (bIsEnabled)
+		{
+			TriggerBox->UpdateOverlaps();
+		}
+		else
+		{
+			OnTriggerStateChanged.Broadcast(false);
+		}
+	}
+}
+
 void ATriggerActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 	bool bFromSweep, const FHitResult& SweepResult)
 {
+	if (!bIsEnabled) return;
+
 	if (OtherActor && OtherActor != this) {
 		UpdateTriggerState();
 	}

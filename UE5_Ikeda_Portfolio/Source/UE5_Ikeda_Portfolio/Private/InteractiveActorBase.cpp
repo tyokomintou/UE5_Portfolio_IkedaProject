@@ -25,6 +25,11 @@ void AInteractiveActorBase::BeginPlay()
 		}
 	}
 	
+	for (AInteractiveObject* InteractiveObject : RequiredInteractiveObjects) {
+		if (InteractiveObject) {
+			InteractiveObject->OnInteractiveObjectStateChanged.AddDynamic(this, &AInteractiveActorBase::HandleInteractiveObjectChanged);
+		}
+	}
 }
 
 // Called every frame
@@ -49,14 +54,37 @@ void AInteractiveActorBase::HandleSwitchStateChanged( ASwitch* ChangedSwitch, bo
 	}
 }
 
+void AInteractiveActorBase::HandleInteractiveObjectChanged(AInteractiveObject* ChangedInteractiveObject, bool bNewState) {
+	if (bNewState) {
+		CurrentActivatedOrderObject.AddUnique(ChangedInteractiveObject);
+	}
+	else {
+		CurrentActivatedOrderObject.Remove(ChangedInteractiveObject);
+	}
+
+	if (CheckConditions()) {
+		OnTriggerSuccess();
+	}
+	else {
+		OnTriggerFail();
+	}
+}
+
 bool AInteractiveActorBase::CheckConditions( ) {
 	if (checkConditions) {
-		if (CurrentActivatedOrder.Num() != RequiredSwitches.Num()) {
+		if (CurrentActivatedOrder.Num() != RequiredSwitches.Num() || 
+			CurrentActivatedOrderObject.Num() != RequiredInteractiveObjects.Num() ) {
 			return false;
 		}
 
 		for (int32 i = 0; i < RequiredSwitches.Num(); ++i) {
 			if (CurrentActivatedOrder[i] != RequiredSwitches[i]) {
+				return false;
+			}
+		}
+
+		for (int32 i = 0; i < RequiredInteractiveObjects.Num(); ++i) {
+			if (CurrentActivatedOrderObject[i] != RequiredInteractiveObjects[i]) {
 				return false;
 			}
 		}
@@ -71,16 +99,38 @@ bool AInteractiveActorBase::CheckConditions( ) {
 				return false;
 			}
 		}
+		for (AInteractiveObject* InteractiveObject : RequiredInteractiveObjects)
+		{
+			if (InteractiveObject && !InteractiveObject->IsActivated())
+			{
+				return false;
+			}
+		}
 	}
 	return true;
 }
 
 void AInteractiveActorBase::OnTriggerSuccess( ) {
 	UE_LOG( LogTemp, Log, TEXT( "Puzzle Cleared!" ) );
+
+	for (ATriggerActor* Trigger : TargetTriggers)
+	{
+		if (Trigger)
+		{
+			Trigger->SetTriggerEnabled(true);
+		}
+	}
 }
 
 void AInteractiveActorBase::OnTriggerFail() {
 	UE_LOG(LogTemp, Log, TEXT("Puzzle Cleared!"));
+	for (ATriggerActor* Trigger : TargetTriggers)
+	{
+		if (Trigger)
+		{
+			Trigger->SetTriggerEnabled(false);
+		}
+	}
 }
 
 //イベント発動時にフェードアウトし、登録したカメラアクターに視点を切り替える
